@@ -1,0 +1,225 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Image viewing test</title>
+<style>
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+body { margin: 0; background: #808080; color: #000; font: 17px/1.5 system-ui, sans-serif; }
+.card { max-width: 620px; margin: 32px auto; padding: 24px 28px; background: #e6e6e6; border-radius: 8px; }
+h1 { margin: 0 0 12px; font-size: 24px; line-height: 1.25; }
+label { display: block; margin: 14px 0; }
+button { font: inherit; padding: 10px 26px; border: 1px solid #333; border-radius: 6px; background: #fff; color: #000; cursor: pointer; }
+button:hover { background: #f4f4f4; }
+button:disabled { opacity: .45; cursor: default; }
+button:focus-visible, input:focus-visible, select:focus-visible { outline: 3px solid #003a8c; outline-offset: 2px; }
+select { font: inherit; padding: 6px; }
+#test { position: relative; height: 100vh; height: 100dvh; overflow: hidden; }
+#test img { position: absolute; image-rendering: pixelated; }
+#bar { position: absolute; left: 0; right: 0; display: flex; justify-content: center; align-items: center; gap: 28px; }
+</style>
+</head>
+<body>
+
+<section id="consent" class="card">
+  <h1>Can you spot the edited image?</h1>
+  <p>This is an experiment for an IB Computer Science Extended Essay. You'll see pairs of images side by side. In each pair, one is the edited version: it may have data hidden in it, which slightly changes some of its pixels.</p>
+  <ul>
+    <li>There are <span id="count"></span> pairs. Most people should need about 5 to 10 minutes.</li>
+    <li>Taking part is voluntary. Close the page at any time to stop, and nothing is sent.</li>
+    <li>Saved: your choices, how long each one took, your screen and window size, your type of device and whether you zoomed.</li>
+    <li>Not asked for or saved: your name, email or age. The companies hosting this page may log technical data such as IP addresses.</li>
+    <li>Your answers are anonymous, so they can't be found and removed after you send them.</li>
+  </ul>
+  <p>Questions? Contact: <strong id="contact"></strong></p>
+  <label><input type="checkbox" id="agree"> I agree to take part, and I am 18 or over, or a parent or guardian has agreed to me taking part.</label>
+  <button id="start" disabled>Start</button>
+  <p id="status" role="status"></p>
+</section>
+
+<section id="test" hidden>
+  <img id="imgL" alt="Left image" draggable="false">
+  <img id="imgR" alt="Right image" draggable="false">
+  <div id="bar">
+    <button id="left">Left</button>
+    <span>Which image is edited? If you can't tell, guess. <span id="progress"></span></span>
+    <button id="right">Right</button>
+  </div>
+</section>
+
+<section id="small" class="card" hidden>
+  <h1>The window is too small</h1>
+  <p>Both images have to fit at their original size. Make the window bigger or full screen, or turn your phone sideways. If this message stays, this screen can't be used for the test.</p>
+</section>
+
+<section id="questions" class="card" hidden>
+  <h1>Two last questions</h1>
+  <label>What device did you use?
+    <select id="device"><option value="">Choose</option><option>laptop</option><option>desktop</option><option>tablet</option><option>phone</option></select>
+  </label>
+  <label>Did you zoom in at any point?
+    <select id="zoomed"><option value="">Choose</option><option>no</option><option>yes</option></select>
+  </label>
+  <button id="send" disabled>Send my answers</button>
+</section>
+
+<section id="done" class="card" hidden>
+  <h1 id="doneTitle"></h1>
+  <p id="doneText"></p>
+  <button id="retry" hidden>Try again</button>
+  <button id="download" hidden>Download answers</button>
+</section>
+
+<script>
+const IMAGES = ["kodim02", "kodim23", "kodim15", "kodim06", "kodim01", "kodim05"];
+const PAYLOADS = [0, 5, 20, 40, 60, 80, 100];
+const TRIALS = 10;  // pairs per payload, must be even. If you change this list or number, update collect.gs too
+const SUBMIT_URL = "";  // web app URL from collect.gs; empty = download a CSV instead
+const CONTACT = "ADD A SCHOOL CONTACT HERE";
+const WIDTH = 768, HEIGHT = 512, GAP = 32, BLANK_MS = 500;
+
+const $ = id => document.getElementById(id);
+const session = "s" + Array.from(crypto.getRandomValues(new Uint8Array(8)), b => b.toString(16).padStart(2, "0")).join("");
+const cache = {}, rows = [];
+let image, trials, shownAt = 0, accepting = false, fits = true;
+
+function show(id) { for (const s of document.querySelectorAll("section")) s.hidden = s.id !== id; }
+
+function shuffle(a) {
+  for (let i = a.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+}
+
+function makeTrials() {
+  const list = [];
+  for (const payload of PAYLOADS) for (let i = 0; i < TRIALS; i++) list.push({ payload, side: i < TRIALS / 2 ? "left" : "right" });
+  return shuffle(list);
+}
+
+async function pickImage() {
+  const asked = new URLSearchParams(location.search).get("image");
+  if (IMAGES.includes(asked)) return asked;
+  let counts = {};
+  if (SUBMIT_URL) try { counts = await (await fetch(SUBMIT_URL, { signal: AbortSignal.timeout(10000) })).json(); } catch { counts = {}; }
+  const fewest = Math.min(...IMAGES.map(name => counts[name] || 0));
+  return shuffle(IMAGES.filter(name => (counts[name] || 0) === fewest))[0];
+}
+
+async function preload() {
+  await Promise.all(PAYLOADS.map(async payload => {
+    const img = new Image();
+    img.src = `edited/${image}_${String(payload).padStart(3, "0")}_edited.png`;
+    await img.decode();
+    if (img.naturalWidth !== WIDTH || img.naturalHeight !== HEIGHT) throw new Error(`${img.src} is not ${WIDTH}x${HEIGHT}`);
+    cache[payload] = img;
+  }));
+}
+
+function layout() {
+  if ($("test").hidden && $("small").hidden) return;
+  const dpr = devicePixelRatio, screenW = Math.round(innerWidth * dpr), screenH = Math.round(innerHeight * dpr);
+  const snap = v => Number.isInteger(dpr) ? Math.floor(v / dpr) * dpr : v;
+  const bar = Math.round(90 * dpr), x = Math.floor((screenW - 2 * WIDTH - GAP) / 2), y = Math.max(0, Math.floor((screenH - HEIGHT - bar) / 2));
+  fits = x >= 0 && screenH >= HEIGHT + bar;
+  show(fits ? "test" : "small");
+  for (const [id, left] of [["imgL", x], ["imgR", x + WIDTH + GAP]]) Object.assign($(id).style, { left: snap(left) / dpr + "px", top: snap(y) / dpr + "px", width: WIDTH / dpr + "px", height: HEIGHT / dpr + "px" });
+  $("bar").style.top = (y + HEIGHT) / dpr + 20 + "px";
+}
+
+async function nextTrial() {
+  accepting = false;
+  $("left").disabled = $("right").disabled = true;
+  $("imgL").style.visibility = $("imgR").style.visibility = "hidden";
+  if (rows.length === trials.length) { show("questions"); return; }
+
+  const { payload, side } = trials[rows.length];
+  $("progress").textContent = `(${rows.length + 1} of ${trials.length})`;
+  $("imgL").src = cache[side === "left" ? payload : 0].src;
+  $("imgR").src = cache[side === "right" ? payload : 0].src;
+  await Promise.all([$("imgL").decode(), $("imgR").decode(), new Promise(r => setTimeout(r, BLANK_MS))]);
+
+  $("imgL").style.visibility = $("imgR").style.visibility = "visible";
+  $("left").disabled = $("right").disabled = false;
+  shownAt = performance.now();
+  accepting = true;
+}
+
+function answer(choice) {
+  if (!accepting || !fits) return;
+  const { payload, side } = trials[rows.length];
+  rows.push({
+    session, image, trial: rows.length + 1, payload, edited_side: side, choice, correct: choice === side ? 1 : 0,
+    time_ms: Math.round(performance.now() - shownAt), dpr: devicePixelRatio, pinch_zoom: visualViewport ? visualViewport.scale : "",
+    window_w: innerWidth, window_h: innerHeight, outer_w: outerWidth, screen_w: screen.width, screen_h: screen.height,
+  });
+  nextTrial();
+}
+
+function finish(title, text, failed) {
+  $("doneTitle").textContent = title;
+  $("doneText").textContent = text;
+  $("retry").hidden = !failed;
+  $("download").hidden = !!SUBMIT_URL && !failed;
+  show("done");
+}
+
+async function send() {
+  for (const row of rows) Object.assign(row, { device: $("device").value, zoomed: $("zoomed").value });
+  if (!SUBMIT_URL) return finish("Finished, thank you!", "Download your answers and give the file to the person running the test.");
+
+  finish("Sending...", "Keep this page open.");
+  try {
+    const reply = await fetch(SUBMIT_URL, { method: "POST", body: JSON.stringify(rows), signal: AbortSignal.timeout(30000) });
+    if ((await reply.text()) !== "ok") throw new Error("not saved");
+    finish("Finished, thank you!", "Your answers were sent. You can close this page.");
+  } catch {
+    finish("Your answers weren't sent", "Check your connection and try again. If it still fails, download your answers and give the file to the person running the test.", true);
+  }
+}
+
+function download() {
+  const keys = Object.keys(rows[0]), csv = [keys, ...rows.map(row => keys.map(k => row[k]))].map(r => r.join(",")).join("\n") + "\n";
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(new Blob([csv], { type: "text/csv" }));
+  a.download = `${image}_${session}.csv`;
+  a.click();
+}
+
+$("count").textContent = PAYLOADS.length * TRIALS;
+$("contact").textContent = CONTACT;
+$("agree").onchange = () => { $("start").disabled = !$("agree").checked; };
+$("start").onclick = async () => {
+  $("start").disabled = $("agree").disabled = true;
+  $("status").textContent = "Loading images...";
+  try {
+    image = image || await pickImage();
+    await preload();
+  } catch {
+    $("status").textContent = "The images didn't load. Check your connection and press Start again.";
+    $("start").disabled = false;
+    return;
+  }
+  trials = makeTrials();
+  show("test");
+  layout();
+  nextTrial();
+};
+$("left").onclick = () => answer("left");
+$("right").onclick = () => answer("right");
+$("device").onchange = $("zoomed").onchange = () => { $("send").disabled = !$("device").value || !$("zoomed").value; };
+$("send").onclick = $("retry").onclick = send;
+$("download").onclick = download;
+addEventListener("resize", layout);
+addEventListener("keydown", e => {
+  if (e.repeat || $("test").hidden) return;
+  if (e.key === "ArrowLeft") answer("left");
+  if (e.key === "ArrowRight") answer("right");
+});
+</script>
+</body>
+</html>
