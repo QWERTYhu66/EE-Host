@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Take the test: Which one is edited?</title>
+    <meta name="description" content="The image viewing test.">
+    <link rel="icon" href="icon.svg" type="image/svg+xml">
+    <link rel="preload" href="fonts/libre-franklin.woff2" as="font" type="font/woff2" crossorigin>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body class="test-page">
+    <header class="site-header">
+        <a class="site-name" href="index.html">Which one is edited?</a>
+        <nav aria-label="Main">
+            <a href="information.html">Study information</a>
+        </nav>
+    </header>
+
+    <main>
+        <section class="step reading" data-step="consent">
+            <p class="step-count">Step 1 of 5</p>
+            <h1 tabindex="-1">Agree to take part</h1>
+            <ul class="plain-list">
+                <li>You'll see <span class="pair-count">70</span> pairs of photos. In each pair, one is the edited version: it may have data hidden in it, which slightly changes some of its pixels.</li>
+                <li>Taking part is your choice. Close the page at any time to stop, and nothing is sent.</li>
+                <li>Your choices, timings, screen size, device type and zoom are saved. Your name, email and age are not.</li>
+                <li>Answers are anonymous, so they can't be removed after you send them.</li>
+            </ul>
+            <p>The <a href="information.html">study information</a> has the full details.</p>
+            <form class="consent-form">
+                <label class="choice">
+                    <input type="checkbox" required>
+                    <span>I agree to take part, and I am 18 or over, or a parent or guardian has agreed to me taking part.</span>
+                </label>
+                <button class="button button-primary" type="submit">Agree and continue</button>
+            </form>
+        </section>
+
+        <section class="step reading" data-step="screen" hidden>
+            <p class="step-count">Step 2 of 5</p>
+            <h1 tabindex="-1">Check your screen</h1>
+            <p>The photos are shown at their exact size, so both have to fit side by side. Set your browser zoom to 100% and leave it there.</p>
+            <figure class="screen-map">
+                <svg class="screen-map-drawing" role="img" aria-label="Your window and the two photos, drawn to scale">
+                    <rect class="screen-map-window"></rect>
+                    <rect class="screen-map-left"></rect>
+                    <rect class="screen-map-right"></rect>
+                </svg>
+                <figcaption>
+                    <p class="screen-map-status" role="status"></p>
+                    <p class="screen-map-caption">The outline is your window. The two blocks are the photos, drawn to scale.</p>
+                </figcaption>
+            </figure>
+            <button class="button button-primary screen-next" type="button">Continue</button>
+        </section>
+
+        <section class="step reading" data-step="practice" hidden>
+            <p class="step-count">Step 3 of 5</p>
+            <h1 tabindex="-1">Try the controls</h1>
+            <p>Which square has the dot? Press a button, or use the left and right arrow keys.</p>
+            <div class="practice-pair" data-dot-side="right">
+                <div class="practice-square"></div>
+                <div class="practice-square practice-square-dot"></div>
+                <button class="button answer-button" type="button" data-choice="left">Left</button>
+                <button class="button answer-button" type="button" data-choice="right">Right</button>
+            </div>
+            <p class="practice-feedback" role="status"></p>
+            <h2>In the real test</h2>
+            <ul class="plain-list">
+                <li>The photos are much harder to tell apart. If you can't tell, guess.</li>
+                <li>The screen goes blank for a moment between pairs.</li>
+                <li>You won't be told whether you were right.</li>
+                <li>There's no time limit.</li>
+            </ul>
+            <button class="button button-primary start-button" type="button" disabled>Start the test</button>
+            <p class="start-status" role="status"></p>
+        </section>
+
+        <section class="step pair-stage" data-step="pairs" aria-label="Image pairs" hidden>
+            <img class="pair-image pair-left" alt="Left photo" draggable="false">
+            <img class="pair-image pair-right" alt="Right photo" draggable="false">
+            <div class="pair-bar">
+                <button class="button answer-button" type="button" data-choice="left">Left</button>
+                <p class="pair-question">Which one is edited? <span class="pair-progress"></span></p>
+                <button class="button answer-button" type="button" data-choice="right">Right</button>
+            </div>
+        </section>
+
+        <section class="step pair-stage too-small" data-step="too-small" role="alert" hidden>
+            <h1 tabindex="-1">The photos don't fit in this window</h1>
+            <p>Make the window bigger or full screen, or turn your device sideways. The test carries on where you left it.</p>
+        </section>
+
+        <section class="step reading" data-step="questions" hidden>
+            <p class="step-count">Step 5 of 5</p>
+            <h1 tabindex="-1">Two last questions</h1>
+            <form class="questions-form">
+                <fieldset>
+                    <legend>What device did you use?</legend>
+                    <label class="choice"><input type="radio" name="device" value="laptop" required><span>Laptop</span></label>
+                    <label class="choice"><input type="radio" name="device" value="desktop"><span>Desktop</span></label>
+                    <label class="choice"><input type="radio" name="device" value="tablet"><span>Tablet</span></label>
+                    <label class="choice"><input type="radio" name="device" value="phone"><span>Phone</span></label>
+                </fieldset>
+                <fieldset>
+                    <legend>Did you zoom in at any point?</legend>
+                    <label class="choice"><input type="radio" name="zoomed" value="no" required><span>No</span></label>
+                    <label class="choice"><input type="radio" name="zoomed" value="yes"><span>Yes</span></label>
+                </fieldset>
+                <button class="button button-primary" type="submit">Send my answers</button>
+            </form>
+        </section>
+
+        <section class="step reading" data-step="finish" hidden>
+            <h1 class="finish-title" tabindex="-1"></h1>
+            <p class="finish-text"></p>
+            <div class="button-row">
+                <button class="button button-primary retry-button" type="button">Try again</button>
+                <button class="button download-button" type="button">Download answers</button>
+            </div>
+            <div class="debrief">
+                <h2>What the test was about</h2>
+                <p>Data was hidden in the photos by replacing the last 4 bits of their colour values, starting from the top row. Some edited photos held a little data and others were completely full. In some pairs the two photos were identical, to measure how often people guess correctly.</p>
+                <p>The experiment looks at whether the detail in a photo changes how much data can be hidden before people notice.</p>
+                <p><strong>Please don't tell other people this before they've taken the test.</strong> It could change their answers.</p>
+                <p class="credit">Photos: Kodak Lossless True Color Image Suite.</p>
+            </div>
+        </section>
+    </main>
+
+    <footer class="site-footer">
+        <p>A student experiment for an IB Computer Science Extended Essay.</p>
+        <p>Questions: <a class="contact-link"></a></p>
+    </footer>
+
+    <script src="scripts/config.js"></script>
+    <script src="scripts/screen.js"></script>
+    <script src="scripts/test.js"></script>
+</body>
+</html>
