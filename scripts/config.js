@@ -4,9 +4,12 @@ const TRIALS = 10;
 const SUBMIT_URL = "";
 const CONTACT = "aaron.hsuehb2028@stu.tes.tp.edu.tw";
 
-for (const element of document.querySelectorAll(".pair-count")) element.textContent = PAYLOADS.length * TRIALS;
+const pairCount = PAYLOADS.length * TRIALS;
+document.querySelectorAll(".pair-count").forEach((element) => {
+    element.textContent = pairCount;
+});
 
-for (const link of document.querySelectorAll(".contact-link")) {
+document.querySelectorAll(".contact-link").forEach((link) => {
     link.textContent = CONTACT;
-    link.href = `mailto:${CONTACT}`;
-}
+    link.href = "mailto:" + CONTACT;
+});

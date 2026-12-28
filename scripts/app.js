@@ -1,61 +1,98 @@
-(function () {
-    var dialog = document.getElementById("infoDialog");
-    if (!dialog) return;
+const infoDialog = document.getElementById("infoDialog");
+const homeView = document.querySelector('[data-view="home"]');
+const testView = document.querySelector('[data-view="test"]');
+const homeNavButton = document.querySelector('[data-nav="home"]');
 
-    var lastOpener = null;
+let infoOpener = null;
 
-    function openInfo(opener) {
-        lastOpener = opener || document.activeElement;
-        if (typeof dialog.showModal === "function") {
-            if (!dialog.open) dialog.showModal();
-        } else {
-            dialog.setAttribute("open", "");
-        }
-        var body = dialog.querySelector(".dialog-body");
-        if (body) body.scrollTop = 0;
-        var closeBtn = dialog.querySelector(".dialog-close");
-        if (closeBtn) closeBtn.focus();
-    }
-
-    function closeInfo() {
-        if (dialog.open) dialog.close();
-        else dialog.removeAttribute("open");
-        if (lastOpener && typeof lastOpener.focus === "function") lastOpener.focus();
-    }
-
-    document.querySelectorAll(".js-open-info").forEach(function (btn) {
-        btn.addEventListener("click", function () { openInfo(btn); });
+function showView(viewToShow) {
+    homeView.hidden = viewToShow !== homeView;
+    testView.hidden = viewToShow !== testView;
+    homeNavButton.classList.toggle("is-active", viewToShow === homeView);
+    // The fit diagram is drawn to scale, so redraw it after the swap.
+    requestAnimationFrame(() => {
+        drawScreenMaps();
+        layoutPair();
     });
+}
 
-    dialog.querySelectorAll(".js-close-info").forEach(function (btn) {
-        btn.addEventListener("click", closeInfo);
-    });
+function showHome() {
+    showView(homeView);
+    history.replaceState(null, "", "#top");
+}
 
-    var takeBtn = dialog.querySelector(".js-take-test");
-    if (takeBtn) {
-        takeBtn.addEventListener("click", function () {
-            closeInfo();
-            var test = document.getElementById("test");
-            if (test) test.scrollIntoView({ behavior: "smooth", block: "start" });
-        });
+function showTest() {
+    showView(testView);
+    history.replaceState(null, "", "#test");
+    const heading = document.querySelector('[data-step="consent"] .step-title');
+    if (heading) heading.focus({ preventScroll: true });
+}
+
+function openStudyInfo(opener) {
+    infoOpener = opener || document.activeElement;
+    if (typeof infoDialog.showModal !== "function") {
+        infoDialog.setAttribute("open", "");
+    } else if (!infoDialog.open) {
+        infoDialog.showModal();
     }
+    infoDialog.querySelector(".dialog-body").scrollTop = 0;
+    infoDialog.querySelector(".dialog-close").focus();
+}
 
-    // Click on the backdrop (outside the card) closes it.
-    dialog.addEventListener("click", function (event) {
-        var rect = dialog.getBoundingClientRect();
-        var inside =
-            event.clientX >= rect.left && event.clientX <= rect.right &&
-            event.clientY >= rect.top && event.clientY <= rect.bottom;
-        if (!inside) closeInfo();
+function closeStudyInfo() {
+    if (infoDialog.open) infoDialog.close();
+    else infoDialog.removeAttribute("open");
+    if (infoOpener) infoOpener.focus();
+}
+
+function closeInfoIfClickedOutside(event) {
+    const rect = infoDialog.getBoundingClientRect();
+    const clickedInside =
+        event.clientX >= rect.left && event.clientX <= rect.right &&
+        event.clientY >= rect.top && event.clientY <= rect.bottom;
+    if (!clickedInside) closeStudyInfo();
+}
+
+document.querySelectorAll(".js-show-home").forEach((control) => {
+    control.addEventListener("click", (event) => {
+        event.preventDefault();
+        showHome();
     });
+});
 
-    // Fallback for browsers without native <dialog> Esc handling.
-    dialog.addEventListener("keydown", function (event) {
-        if (event.key === "Escape") closeInfo();
+document.querySelectorAll(".js-show-test").forEach((control) => {
+    control.addEventListener("click", (event) => {
+        event.preventDefault();
+        showTest();
     });
+});
 
-    // Deep link: #information opens the card straight away.
-    if (window.location.hash === "#information" || window.location.hash === "#study-information") {
-        openInfo(null);
-    }
-})();
+document.querySelectorAll(".js-open-info").forEach((control) => {
+    control.addEventListener("click", () => openStudyInfo(control));
+});
+
+infoDialog.querySelectorAll(".js-close-info").forEach((control) => {
+    control.addEventListener("click", closeStudyInfo);
+});
+
+infoDialog.querySelector(".js-take-test").addEventListener("click", () => {
+    closeStudyInfo();
+    showTest();
+});
+
+infoDialog.addEventListener("click", closeInfoIfClickedOutside);
+
+infoDialog.addEventListener("keydown", (event) => {
+    if (event.key === "Escape") closeStudyInfo();
+});
+
+// Old links: #test opens the test view, #information opens the card.
+if (window.location.hash === "#test") showTest();
+else showView(homeView);
+
+if (window.location.hash === "#information") openStudyInfo(null);
+
+window.addEventListener("hashchange", () => {
+    if (window.location.hash === "#test") showTest();
+    if (window.location.hash === "#top") showHome();
+});

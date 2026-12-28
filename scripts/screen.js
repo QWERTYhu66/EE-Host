@@ -10,16 +10,22 @@ function measureScreen() {
     const barHeight = Math.round(BAR_HEIGHT * ratio);
     const neededWidth = 2 * WIDTH + GAP;
     const neededHeight = HEIGHT + barHeight;
-    return { ratio, width, height, barHeight, neededWidth, neededHeight, fits: width >= neededWidth && height >= neededHeight };
+    const fits = width >= neededWidth && height >= neededHeight;
+    return { ratio, width, height, barHeight, neededWidth, neededHeight, fits };
 }
 
 function setBox(element, x, y, width, height) {
-    for (const [name, value] of Object.entries({ x, y, width, height })) element.setAttribute(name, value);
+    element.setAttribute("x", x);
+    element.setAttribute("y", y);
+    element.setAttribute("width", width);
+    element.setAttribute("height", height);
 }
 
 function describeFit(screen) {
     if (screen.fits) return "Both photos fit in this window.";
-    if (window.matchMedia("(pointer: coarse)").matches) return "The photos don't fit side by side. Turn your device sideways, or use a laptop or desktop.";
+    if (window.matchMedia("(pointer: coarse)").matches) {
+        return "The photos don't fit side by side. Turn your device sideways, or use a laptop or desktop.";
+    }
     return "The photos don't fit side by side. Make this window bigger or full screen, or use a larger screen.";
 }
 
@@ -32,10 +38,12 @@ function drawScreenMap(map) {
     const line = totalWidth / 200;
     const left = (totalWidth - screen.neededWidth) / 2;
     const top = (totalHeight - screen.neededHeight) / 2;
+    const windowLeft = (totalWidth - screen.width) / 2;
+    const windowTop = (totalHeight - screen.height) / 2;
 
-    drawing.setAttribute("viewBox", `${-line} ${-line} ${totalWidth + 2 * line} ${totalHeight + 2 * line}`);
+    drawing.setAttribute("viewBox", -line + " " + -line + " " + (totalWidth + 2 * line) + " " + (totalHeight + 2 * line));
     drawing.style.strokeWidth = line;
-    setBox(map.querySelector(".screen-map-window"), (totalWidth - screen.width) / 2, (totalHeight - screen.height) / 2, screen.width, screen.height);
+    setBox(map.querySelector(".screen-map-window"), windowLeft, windowTop, screen.width, screen.height);
     setBox(map.querySelector(".screen-map-left"), left, top, WIDTH, HEIGHT);
     setBox(map.querySelector(".screen-map-right"), left + WIDTH + GAP, top, WIDTH, HEIGHT);
 
@@ -45,7 +53,7 @@ function drawScreenMap(map) {
 }
 
 function drawScreenMaps() {
-    for (const map of document.querySelectorAll(".screen-map")) drawScreenMap(map);
+    document.querySelectorAll(".screen-map").forEach(drawScreenMap);
 }
 
 window.addEventListener("resize", drawScreenMaps);

@@ -11,108 +11,69 @@
 </head>
 <body>
     <header class="site-header">
-        <a class="site-name" href="#top" aria-label="Which one is edited? — back to top">
+        <a class="site-name js-show-home" href="#top">
             <span class="logo-mark" aria-hidden="true"><span class="logo-left"></span><span class="logo-right"></span></span>
-            <span>Which one is edited?</span>
+            Which one is edited?
         </a>
         <nav aria-label="Main">
+            <button class="nav-link js-show-home" type="button" data-nav="home">Home</button>
             <button class="nav-link js-open-info" type="button">Study information</button>
-            <a class="button button-primary button-small" href="#test">Take the test</a>
         </nav>
     </header>
 
     <main id="top">
-        <!-- HERO -->
-        <section class="hero">
-            <div class="hero-text">
-                <p class="eyebrow">IB Computer Science Extended Essay &middot; Anonymous study</p>
-                <h1>
-                    <span class="intro-sentence">Two photos.</span>
-                    <span class="intro-sentence">One has been edited.</span>
-                    <span class="intro-sentence accent-line">Can you tell which?</span>
-                </h1>
-                <p class="lead">You&rsquo;ll see <span class="pair-count">70</span> pairs of photos and pick the edited one each time. It takes about 5 to 10 minutes, and it&rsquo;s anonymous &mdash; no name, email, or age is asked for.</p>
-                <div class="hero-actions">
-                    <a class="button button-primary button-large" href="#test">Take the test</a>
-                    <button class="button button-large js-open-info" type="button">Read the study information</button>
+        <section class="view view-home" data-view="home" aria-label="Introduction">
+            <div class="home-grid">
+                <div class="home-text">
+                    <h1>Two photos. One has been edited. Can you tell which?</h1>
+                    <p class="lead">You&rsquo;ll see <span class="pair-count">70</span> pairs of photos and pick the edited one each time. It should take about 5 to 10 minutes, and it&rsquo;s anonymous.</p>
+                    <p>
+                        <a class="button button-primary button-large js-show-test" href="#test">Take the test</a>
+                        <button class="button button-large js-open-info" type="button">Study information</button>
+                    </p>
+                    <h2>What you&rsquo;ll do</h2>
+                    <ol class="step-list">
+                        <li>Read the key points and agree to take part.</li>
+                        <li>Check that both photos fit on your screen.</li>
+                        <li>Try the controls once.</li>
+                        <li>Pick the edited photo in each pair. If you can&rsquo;t tell, guess.</li>
+                        <li>Answer two short questions about your device.</li>
+                    </ol>
+                    <h2>Before you start</h2>
+                    <ul class="plain-list">
+                        <li>Use a laptop or desktop if you can.</li>
+                        <li>Set your browser zoom to 100%, and don&rsquo;t zoom in during the test.</li>
+                        <li>Under 18? Ask a parent or guardian first. They can read the <button class="inline-link js-open-info" type="button">study information</button>.</li>
+                        <li>Please take the test only once.</li>
+                    </ul>
                 </div>
-                <ul class="hero-meta">
-                    <li><strong>70</strong> pairs</li>
-                    <li><strong>5&ndash;10</strong> minutes</li>
-                    <li><strong>Anonymous</strong> &mdash; nothing sent until you submit</li>
-                </ul>
-            </div>
 
-            <figure class="card screen-card">
-                <div class="screen-card-head">
+                <figure class="fit-checker">
                     <h2>Will the photos fit?</h2>
-                    <p>Live check for this window</p>
-                </div>
-                <div class="screen-map">
-                    <svg class="screen-map-drawing" role="img" aria-label="Your window and the two photos, drawn to scale">
-                        <rect class="screen-map-window"></rect>
-                        <rect class="screen-map-left"></rect>
-                        <rect class="screen-map-right"></rect>
-                    </svg>
-                    <figcaption>
-                        <p class="screen-map-status" role="status"></p>
-                        <p class="screen-map-caption">The outline is your window. The two blocks are the photos, shown at their exact size side by side.</p>
-                    </figcaption>
-                </div>
-                <p class="screen-tip">If it doesn&rsquo;t fit yet, enlarge this window, go full screen, or rotate your device &mdash; then check again. The test pauses itself if the window gets too small mid-way.</p>
-            </figure>
-        </section>
-
-        <!-- HOW IT WORKS -->
-        <section class="section-block" aria-labelledby="how-heading">
-            <div class="section-head">
-                <p class="eyebrow">How it works</p>
-                <h2 id="how-heading">Five short steps, then you&rsquo;re done</h2>
-            </div>
-            <ol class="step-cards">
-                <li class="card mini-card"><span class="step-number">1</span><h3>Agree to take part</h3><p>Read the key points in the test below &mdash; or open the <button class="inline-link js-open-info" type="button">study information</button> first.</p></li>
-                <li class="card mini-card"><span class="step-number">2</span><h3>Check your screen</h3><p>Both photos must fit side by side at 100% zoom. The diagram above updates live.</p></li>
-                <li class="card mini-card"><span class="step-number">3</span><h3>Try the controls</h3><p>One practice round with a dot, so the buttons and arrow keys make sense before you start.</p></li>
-                <li class="card mini-card"><span class="step-number">4</span><h3>Pick the edited photo</h3><p><span class="pair-count">70</span> pairs. If you can&rsquo;t tell, guess &mdash; that&rsquo;s useful data too.</p></li>
-                <li class="card mini-card"><span class="step-number">5</span><h3>Two last questions</h3><p>What device you used, and whether you zoomed in. Then send your answers.</p></li>
-            </ol>
-        </section>
-
-        <!-- BEFORE YOU START + PRIVACY -->
-        <section class="section-block two-col" aria-labelledby="before-heading">
-            <div class="card pad-card">
-                <p class="eyebrow">Before you start</p>
-                <h2 id="before-heading">A few things that help</h2>
-                <ul class="plain-list">
-                    <li>Use a laptop or desktop if you can.</li>
-                    <li>Set your browser zoom to 100%, and don&rsquo;t zoom in during the test.</li>
-                    <li>Under 18? Ask a parent or guardian first.</li>
-                    <li>Please take the test only once.</li>
-                </ul>
-            </div>
-            <div class="card pad-card privacy-card">
-                <p class="eyebrow">Your privacy</p>
-                <h2>Anonymous by design</h2>
-                <p>Only your choices, timings, screen size, device type, and zoom are saved. Your name, email, and age are never asked for &mdash; and because answers are anonymous, they can&rsquo;t be found and removed after you send them.</p>
-                <button class="button js-open-info" type="button">See exactly what&rsquo;s saved</button>
+                    <div class="screen-map">
+                        <svg class="screen-map-drawing" role="img" aria-label="Your window and the two photos, drawn to scale">
+                            <rect class="screen-map-window"></rect>
+                            <rect class="screen-map-left"></rect>
+                            <rect class="screen-map-right"></rect>
+                        </svg>
+                        <figcaption>
+                            <p class="screen-map-status" role="status"></p>
+                            <p class="screen-map-caption">The outline is your window. The two blocks are the photos, drawn to scale.</p>
+                        </figcaption>
+                    </div>
+                    <p class="fit-note">The photos are shown at their exact size, side by side. If they don&rsquo;t fit yet, make this window bigger or full screen, or turn your device sideways &mdash; this diagram updates live.</p>
+                </figure>
             </div>
         </section>
 
-        <!-- TEST -->
-        <section class="section-block" id="test" aria-labelledby="test-heading">
-            <div class="section-head">
-                <p class="eyebrow">The test</p>
-                <h2 id="test-heading">Ready when you are</h2>
-                <p class="section-sub">Everything happens on this page &mdash; no sign-up, and nothing is sent until the final step.</p>
-            </div>
-
-            <div class="card test-shell">
+        <section class="view view-test" data-view="test" id="test" aria-label="The test" hidden>
+            <div class="test-shell">
                 <ol class="test-stepper" aria-label="Test progress">
-                    <li data-indicator="consent" class="is-active"><span>1</span>Agree</li>
-                    <li data-indicator="screen"><span>2</span>Screen</li>
-                    <li data-indicator="practice"><span>3</span>Practice</li>
-                    <li data-indicator="pairs"><span>4</span>Pairs</li>
-                    <li data-indicator="questions"><span>5</span>Questions</li>
+                    <li data-indicator="consent" class="is-active"><span>1</span><span class="stepper-label">Agree</span></li>
+                    <li data-indicator="screen"><span>2</span><span class="stepper-label">Screen</span></li>
+                    <li data-indicator="practice"><span>3</span><span class="stepper-label">Practice</span></li>
+                    <li data-indicator="pairs"><span>4</span><span class="stepper-label">Pairs</span></li>
+                    <li data-indicator="questions"><span>5</span><span class="stepper-label">Questions</span></li>
                 </ol>
 
                 <section class="step reading" data-step="consent">
@@ -124,9 +85,9 @@
                         <li>Your choices, timings, screen size, device type and zoom are saved. Your name, email and age are not.</li>
                         <li>Answers are anonymous, so they can&rsquo;t be removed after you send them.</li>
                     </ul>
-                    <p>Want the full details first? <button class="inline-link js-open-info" type="button">Open the study information</button> &mdash; it pops up here, and you&rsquo;ll come right back to this step.</p>
+                    <p>The <button class="inline-link js-open-info" type="button">study information</button> has the full details.</p>
                     <form class="consent-form">
-                        <label class="choice choice-card">
+                        <label class="choice">
                             <input type="checkbox" required>
                             <span>I agree to take part, and I am 18 or over, or a parent or guardian has agreed to me taking part.</span>
                         </label>
@@ -195,19 +156,15 @@
                     <form class="questions-form">
                         <fieldset>
                             <legend>What device did you use?</legend>
-                            <div class="choice-grid">
-                                <label class="choice choice-card"><input type="radio" name="device" value="laptop" required><span>Laptop</span></label>
-                                <label class="choice choice-card"><input type="radio" name="device" value="desktop"><span>Desktop</span></label>
-                                <label class="choice choice-card"><input type="radio" name="device" value="tablet"><span>Tablet</span></label>
-                                <label class="choice choice-card"><input type="radio" name="device" value="phone"><span>Phone</span></label>
-                            </div>
+                            <label class="choice"><input type="radio" name="device" value="laptop" required><span>Laptop</span></label>
+                            <label class="choice"><input type="radio" name="device" value="desktop"><span>Desktop</span></label>
+                            <label class="choice"><input type="radio" name="device" value="tablet"><span>Tablet</span></label>
+                            <label class="choice"><input type="radio" name="device" value="phone"><span>Phone</span></label>
                         </fieldset>
                         <fieldset>
                             <legend>Did you zoom in at any point?</legend>
-                            <div class="choice-grid choice-grid-2">
-                                <label class="choice choice-card"><input type="radio" name="zoomed" value="no" required><span>No</span></label>
-                                <label class="choice choice-card"><input type="radio" name="zoomed" value="yes"><span>Yes</span></label>
-                            </div>
+                            <label class="choice"><input type="radio" name="zoomed" value="no" required><span>No</span></label>
+                            <label class="choice"><input type="radio" name="zoomed" value="yes"><span>Yes</span></label>
                         </fieldset>
                         <button class="button button-primary button-large" type="submit">Send my answers</button>
                     </form>
@@ -219,8 +176,9 @@
                     <div class="button-row">
                         <button class="button button-primary retry-button" type="button">Try again</button>
                         <button class="button download-button" type="button">Download answers</button>
+                        <button class="button js-show-home" type="button">Back to home</button>
                     </div>
-                    <div class="debrief card-inset">
+                    <div class="debrief">
                         <h3>What the test was about</h3>
                         <p>Data was hidden in the photos by replacing the last 4 bits of their colour values, starting from the top row. Some edited photos held a little data and others were completely full. In some pairs the two photos were identical, to measure how often people guess correctly.</p>
                         <p>The experiment looks at whether the detail in a photo changes how much data can be hidden before people notice.</p>
@@ -237,13 +195,9 @@
         <p>Questions: <a class="contact-link"></a></p>
     </footer>
 
-    <!-- STUDY INFORMATION: pop-up card, not a separate page -->
     <dialog id="infoDialog" class="info-dialog" aria-labelledby="info-title">
         <div class="dialog-head">
-            <div>
-                <p class="eyebrow">Study information</p>
-                <h2 id="info-title">Taking part, explained</h2>
-            </div>
+            <h2 id="info-title" tabindex="-1">Study information</h2>
             <button class="dialog-close js-close-info" type="button" aria-label="Close study information">&times;</button>
         </div>
         <div class="dialog-body">
@@ -255,36 +209,35 @@
             <h3>What happens in the test?</h3>
             <p>You&rsquo;ll see <span class="pair-count">70</span> pairs of photos. One photo in each pair is the edited version: it may have data hidden in it, which slightly changes some of its pixels. You pick the one you think is edited. Many pairs may look the same to you, and that&rsquo;s fine. Guess and carry on.</p>
 
-            <div class="callout-row">
-                <div class="callout">
-                    <h3>Do I have to take part?</h3>
-                    <p>No. You can stop at any time by closing the page, and nothing is sent unless you press &ldquo;Send my answers&rdquo; at the end. Your answers are anonymous, so they can&rsquo;t be found and removed after you send them.</p>
-                </div>
-                <div class="callout">
-                    <h3>What if I&rsquo;m under 18?</h3>
-                    <p>A parent or guardian needs to agree before you take part.</p>
-                </div>
-            </div>
+            <h3>Do I have to take part?</h3>
+            <p>No. You can stop at any time by closing the page, and nothing is sent unless you press &ldquo;Send my answers&rdquo; at the end. Your answers are anonymous, so they can&rsquo;t be removed after you send them.</p>
+
+            <h3>What if I&rsquo;m under 18?</h3>
+            <p>A parent or guardian needs to agree before you take part.</p>
 
             <h3>What is saved?</h3>
-            <div class="saved-grid">
-                <div class="saved-col saved-yes">
-                    <h4>Saved</h4>
-                    <ul>
-                        <li>Your choice for each pair, and how long it took</li>
-                        <li>Your screen and window size, and zoom level</li>
-                        <li>Your type of device, and whether you zoomed in</li>
-                    </ul>
-                </div>
-                <div class="saved-col saved-no">
-                    <h4>Not asked for or saved</h4>
-                    <ul>
-                        <li>Your name</li>
-                        <li>Your email address</li>
-                        <li>Your age</li>
-                    </ul>
-                </div>
-            </div>
+            <table class="saved-table">
+                <thead>
+                    <tr>
+                        <th scope="col">Saved</th>
+                        <th scope="col">Not asked for or saved</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td>Your choice for each pair, and how long it took</td>
+                        <td>Your name</td>
+                    </tr>
+                    <tr>
+                        <td>Your screen and window size, and zoom level</td>
+                        <td>Your email address</td>
+                    </tr>
+                    <tr>
+                        <td>Your type of device, and whether you zoomed in</td>
+                        <td>Your age</td>
+                    </tr>
+                </tbody>
+            </table>
             <p>This site doesn&rsquo;t use cookies or tracking. The companies that host the site and store the answers may log technical data, such as IP addresses.</p>
 
             <h3>Who can I ask?</h3>
@@ -294,7 +247,7 @@
                 <button class="button button-primary button-large js-take-test" type="button">Take the test</button>
                 <button class="button button-large js-close-info" type="button">Close</button>
             </div>
-            <p class="dialog-note">Tip: press <kbd>Esc</kbd> or click outside this card to close it. You&rsquo;ll return to exactly where you were.</p>
+            <p class="dialog-note">Press <kbd>Esc</kbd> or click outside this card to close it. You&rsquo;ll return to exactly where you were.</p>
         </div>
     </dialog>
 
