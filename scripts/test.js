@@ -18,6 +18,17 @@ const retryButton = document.querySelector(".retry-button");
 const downloadButton = document.querySelector(".download-button");
 const debrief = document.querySelector(".debrief");
 
+const STEP_ORDER = ["consent", "screen", "practice", "pairs", "questions", "finish"];
+
+function updateStepper(name) {
+    const current = STEP_ORDER.indexOf(name);
+    document.querySelectorAll("[data-indicator]").forEach(item => {
+        const index = STEP_ORDER.indexOf(item.dataset.indicator);
+        item.classList.toggle("is-active", item.dataset.indicator === name);
+        item.classList.toggle("is-done", index > -1 && index < current);
+    });
+}
+
 const session = "s" + Array.from(crypto.getRandomValues(new Uint8Array(8)), byte => byte.toString(16).padStart(2, "0")).join("");
 const loadedImages = {};
 const rows = [];
@@ -32,12 +43,19 @@ function showStep(name) {
     currentStep = name;
     for (const step of document.querySelectorAll(".step")) step.hidden = step.dataset.step !== name;
     document.body.classList.toggle("is-testing", name === "pairs" || name === "too-small");
+    updateStepper(name);
 }
 
 function goToStep(name) {
     showStep(name);
-    window.scrollTo(0, 0);
-    document.querySelector(`[data-step="${name}"] h1`).focus();
+    const testSection = document.getElementById("test");
+    if (testSection && name !== "pairs" && name !== "too-small") {
+        testSection.scrollIntoView({ behavior: "smooth", block: "start" });
+    } else {
+        window.scrollTo(0, 0);
+    }
+    const heading = document.querySelector(`[data-step="${name}"] .step-title, [data-step="${name}"] h1, [data-step="${name}"] h2`);
+    if (heading) heading.focus();
 }
 
 function shuffle(items) {
@@ -154,6 +172,7 @@ function answerPair(choice) {
 function answerPractice(choice) {
     const correct = choice === practicePair.dataset.dotSide;
     practiceFeedback.textContent = correct ? "That's right. You're ready to start." : `Not quite. The dot is on the ${practicePair.dataset.dotSide}. Try again.`;
+    practiceFeedback.classList.toggle("is-ok", correct);
     if (correct) startButton.disabled = false;
 }
 

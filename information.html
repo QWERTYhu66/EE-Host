@@ -3,72 +3,23 @@
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>Study information</title>
-    <meta name="description" content="What the image viewing test involves, what it saves and who to contact.">
+    <title>Study information — Which one is edited?</title>
+    <meta name="description" content="The study information now opens as a pop-up card on the main page.">
     <link rel="icon" href="icon.svg" type="image/svg+xml">
-    <link rel="preload" href="fonts/libre-franklin.woff2" as="font" type="font/woff2" crossorigin>
-    <link rel="stylesheet" href="styles.css">
+    <meta http-equiv="refresh" content="0; url=index.html#information">
+    <link rel="canonical" href="index.html#information">
+    <style>
+        body { font-family: Arial, sans-serif; margin: 40px auto; max-width: 560px; padding: 0 20px; line-height: 1.6; color: #1d2326; }
+        a { color: inherit; }
+    </style>
+    <script>
+        // Preserve any query string (e.g. ?image=kodim01) when redirecting.
+        window.location.replace("index.html" + window.location.search + "#information");
+    </script>
 </head>
 <body>
-    <header class="site-header">
-        <a class="site-name" href="index.html">Which one is edited?</a>
-        <nav aria-label="Main">
-            <a href="information.html" aria-current="page">Study information</a>
-        </nav>
-    </header>
-
-    <main class="reading">
-        <h1>Study information</h1>
-        <p class="lead">For anyone thinking of taking part, and for parents and guardians.</p>
-
-        <h2>What is this for?</h2>
-        <p>It's an experiment for a student's IB Computer Science Extended Essay. It looks at when people can see that data has been hidden in a photo.</p>
-
-        <h2>What happens in the test?</h2>
-        <p>You'll see <span class="pair-count">70</span> pairs of photos. One photo in each pair is the edited version: it may have data hidden in it, which slightly changes some of its pixels. You pick the one you think is edited. Many pairs may look the same to you, and that's fine. Guess and carry on.</p>
-
-        <h2>Do I have to take part?</h2>
-        <p>No. You can stop at any time by closing the page, and nothing is sent unless you press "Send my answers" at the end. Your answers are anonymous, so they can't be found and removed after you send them.</p>
-
-        <h2>What if I'm under 18?</h2>
-        <p>A parent or guardian needs to agree before you take part.</p>
-
-        <h2>What is saved?</h2>
-        <table>
-            <thead>
-                <tr>
-                    <th scope="col">Saved</th>
-                    <th scope="col">Not asked for or saved</th>
-                </tr>
-            </thead>
-            <tbody>
-                <tr>
-                    <td>Your choice for each pair, and how long it took</td>
-                    <td>Your name</td>
-                </tr>
-                <tr>
-                    <td>Your screen and window size, and zoom level</td>
-                    <td>Your email address</td>
-                </tr>
-                <tr>
-                    <td>Your type of device, and whether you zoomed in</td>
-                    <td>Your age</td>
-                </tr>
-            </tbody>
-        </table>
-        <p>This site doesn't use cookies or tracking. The companies that host the site and store the answers may log technical data, such as IP addresses.</p>
-
-        <h2>Who can I ask?</h2>
-        <p>Email <a class="contact-link"></a>.</p>
-
-        <a class="button button-primary" href="test.html">Take the test</a>
-    </main>
-
-    <footer class="site-footer">
-        <p>A student experiment for an IB Computer Science Extended Essay.</p>
-        <p>Questions: <a class="contact-link"></a></p>
-    </footer>
-
-    <script src="scripts/config.js"></script>
+    <h1>Study information</h1>
+    <p>The study information now opens as a pop-up card on the main page, so you can read it without leaving the test.</p>
+    <p><a href="index.html#information">Open the study information</a></p>
 </body>
 </html>
