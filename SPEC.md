@@ -63,7 +63,8 @@ each pair, answer two questions about their device, and send the answers.
       current view; Esc, the close button, and backdrop click close it
       and restore focus to the trigger.
 - [ ] The test runs end to end: consent gate, screen-fit gate (live
-      to-scale diagram), practice pair, 70 pairs with blank gap and
+      to-scale diagram), practice pair, original photo
+      shown once for 1 second, 70 pairs with blank gap and
       arrow-key/button answers, two questions, submit or CSV download,
       debrief.
 - [ ] Pairs still display at exact 768x512 CSS size on a neutral grey

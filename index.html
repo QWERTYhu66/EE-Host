@@ -126,6 +126,7 @@
                     <p class="practice-feedback" role="status"></p>
                     <h3>In the real test</h3>
                     <ul class="plain-list">
+                        <li>First, you&rsquo;ll see the original photo for 1 second.</li>
                         <li>The photos are much harder to tell apart. If you can&rsquo;t tell, guess.</li>
                         <li>The screen goes blank for a moment between pairs.</li>
                         <li>You won&rsquo;t be told whether you were right.</li>
@@ -136,6 +137,8 @@
                 </section>
 
                 <section class="step pair-stage" data-step="pairs" aria-label="Image pairs" hidden>
+                    <img class="pair-image original-image" alt="Original photo" draggable="false" hidden>
+                    <p class="original-caption" hidden>This is the original photo.</p>
                     <img class="pair-image pair-left" alt="Left photo" draggable="false">
                     <img class="pair-image pair-right" alt="Right photo" draggable="false">
                     <div class="pair-bar">

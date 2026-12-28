@@ -670,6 +670,15 @@ legend {
     opacity: 0.4;
 }
 
+.original-caption {
+    position: absolute;
+    inset-inline: 0;
+    height: 90px;
+    font-weight: 700;
+    line-height: 90px;
+    text-align: center;
+}
+
 .pair-question {
     font-weight: 700;
     text-align: center;

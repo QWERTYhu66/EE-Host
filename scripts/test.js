@@ -1,3 +1,4 @@
+const ORIGINAL_MS = 1000;
 const BLANK_MS = 500;
 const STEP_ORDER = ["consent", "screen", "practice", "pairs", "questions", "finish"];
 
@@ -7,6 +8,8 @@ const practicePair = document.querySelector(".practice-pair");
 const practiceFeedback = document.querySelector(".practice-feedback");
 const startButton = document.querySelector(".start-button");
 const startStatus = document.querySelector(".start-status");
+const originalImage = document.querySelector(".original-image");
+const originalCaption = document.querySelector(".original-caption");
 const leftImage = document.querySelector(".pair-left");
 const rightImage = document.querySelector(".pair-right");
 const pairBar = document.querySelector(".pair-bar");
@@ -123,9 +126,11 @@ function layoutPair() {
     if (!screen.fits) return;
     const left = Math.floor((screen.width - screen.neededWidth) / 2);
     const top = Math.floor((screen.height - screen.neededHeight) / 2);
+    placeImage(originalImage, Math.floor((screen.width - WIDTH) / 2), top, screen.ratio);
     placeImage(leftImage, left, top, screen.ratio);
     placeImage(rightImage, left + WIDTH + GAP, top, screen.ratio);
     pairBar.style.top = (top + HEIGHT) / screen.ratio + "px";
+    originalCaption.style.top = pairBar.style.top;
 }
 
 function setPairVisible(visible) {
@@ -135,6 +140,32 @@ function setPairVisible(visible) {
         button.disabled = !visible;
     });
     acceptingAnswer = visible;
+}
+
+function waitForMs(duration) {
+    return new Promise((resolve) => setTimeout(resolve, duration));
+}
+
+async function waitUntilPhotosFit() {
+    while (!measureScreen().fits) {
+        await new Promise((resolve) => window.addEventListener("resize", resolve, { once: true }));
+    }
+}
+
+function setOriginalVisible(visible) {
+    originalImage.hidden = !visible;
+    originalCaption.hidden = !visible;
+    pairBar.hidden = visible;
+}
+
+async function showOriginal() {
+    setPairVisible(false);
+    originalImage.src = loadedImages[0].src;
+    await originalImage.decode();
+    await waitUntilPhotosFit();
+    setOriginalVisible(true);
+    await waitForMs(ORIGINAL_MS);
+    setOriginalVisible(false);
 }
 
 async function showNextPair() {
@@ -150,7 +181,7 @@ async function showNextPair() {
     await Promise.all([
         leftImage.decode(),
         rightImage.decode(),
-        new Promise((resolve) => setTimeout(resolve, BLANK_MS)),
+        waitForMs(BLANK_MS),
     ]);
     setPairVisible(true);
     shownAt = performance.now();
@@ -211,6 +242,7 @@ async function startTest() {
     trials = makeTrials();
     showStep("pairs");
     layoutPair();
+    await showOriginal();
     showNextPair();
 }
 
