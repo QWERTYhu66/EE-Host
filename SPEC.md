@@ -19,9 +19,10 @@ each pair, answer two questions about their device, and send the answers.
 - The test itself: consent, screen-fit check, one practice pair, 10 pairs
   (6 photos and 4 plain colours, no image twice), two closing
   questions, and a debrief shown only after submitting.
-- Images: 24 CC BY 2.0 photos picked from Open Images by a seeded script
-  and 4 plain-colour images, in `pairs/` (768x512). Nothing is cropped or
-  turned sideways. Photographers are credited in the study information. Each photo
+- Images: the 24 Kodak Lossless True Color photos and 4 plain-colour images
+  (1, 2, 3 and 4 colours), in `pairs/` (768x512). Nothing is cropped. The 6
+  portraits are shrunk to fit upright, with grey sides. Photographers are
+  credited in the study information. Each photo
   has one version with data hidden in a smooth area and one in a busy
   area, both about the same distance from the centre. Each person
   gets the photo and place pairs with the fewest answers so far, half smooth
