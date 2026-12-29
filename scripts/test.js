@@ -20,12 +20,13 @@ const retryButton = document.querySelector(".retry-button");
 const downloadButton = document.querySelector(".download-button");
 const debrief = document.querySelector(".debrief");
 
+const ORDER_ATTEMPTS = 20000;
+
 const sessionId = "s" + Array.from(crypto.getRandomValues(new Uint8Array(8)), (byte) => byte.toString(16).padStart(2, "0")).join("");
 const loadedImages = {};
 const answers = [];
 
 let currentStep = "consent";
-let chosenList = null;
 let trials = [];
 let pairShownAt = 0;
 let originalMs = 0;
@@ -72,46 +73,78 @@ function shuffle(items) {
     return items;
 }
 
-function makeTrial(image, kind, location) {
-    const [blockX, blockY] = CORNERS[image][location][BLOCK_SIZE];
-    return { image, kind, location, blockX, blockY };
+function countUses(uses, image) {
+    return Object.keys(CORNERS[image]).reduce((total, location) => total + (uses[image + "_" + location] || 0), 0);
 }
 
-function makeTrials() {
-    const photoTrials = PHOTOS.map((image, index) => makeTrial(image, "photo", LOCATIONS[(index + chosenList) % LOCATIONS.length]));
-    const plainTrials = PLAIN.map((image) => makeTrial(image, "plain", "plain"));
+function drawTrials(kind, uses) {
+    const images = shuffle([...GROUPS[kind]]);
+    if (PER_PERSON[kind] > images.length) throw new Error("PER_PERSON asks for too many images of kind " + kind);
+    const locations = shuffle(Object.keys(CORNERS[images[0]]));
+    const locationUses = (location) => images.reduce((total, image) => total + (uses[image + "_" + location] || 0), 0);
+    locations.sort((first, second) => locationUses(first) - locationUses(second));
+    const drawn = [];
+    for (let index = 0; index < PER_PERSON[kind]; index++) {
+        const location = locations[index % locations.length];
+        const useCount = (image) => uses[image + "_" + location] || 0;
+        const unused = images.filter((image) => !drawn.some((trial) => trial.image === image));
+        unused.sort((first, second) => useCount(first) - useCount(second) || countUses(uses, first) - countUses(uses, second));
+        const image = unused[0];
+        const [blockX, blockY] = CORNERS[image][location][BLOCK_SIZE];
+        drawn.push({ image, kind, location, blockX, blockY });
+    }
+    return drawn;
+}
+
+function assignSides(allTrials) {
     const sides = shuffle(["left", "right"]);
+    const conditions = new Set(allTrials.map((trial) => trial.kind + trial.location));
     let sideIndex = 0;
-    for (const location of [...LOCATIONS, "plain"]) {
-        const matching = shuffle([...photoTrials, ...plainTrials].filter((trial) => trial.location === location));
+    for (const condition of conditions) {
+        const matching = shuffle(allTrials.filter((trial) => trial.kind + trial.location === condition));
         for (const trial of matching) {
             trial.side = sides[sideIndex % 2];
             sideIndex++;
         }
     }
-    return shuffle([...photoTrials, ...plainTrials]);
 }
 
-async function fetchListCounts() {
+function longestRun(values) {
+    let longest = 0;
+    let current = 0;
+    values.forEach((value, index) => {
+        current = value === values[index - 1] ? current + 1 : 1;
+        longest = Math.max(longest, current);
+    });
+    return longest;
+}
+
+function isMixed(order) {
+    const places = order.filter((trial) => trial.kind !== "plain").map((trial) => trial.location);
+    return longestRun(order.map((trial) => trial.kind === "plain")) <= MAX_SAME_KIND
+        && longestRun(places) <= MAX_SAME_PLACE
+        && longestRun(order.map((trial) => trial.side)) <= MAX_SAME_SIDE;
+}
+
+function makeTrials(uses) {
+    const allTrials = Object.keys(PER_PERSON).flatMap((kind) => drawTrials(kind, uses));
+    assignSides(allTrials);
+    for (let attempt = 0; attempt < ORDER_ATTEMPTS; attempt++) {
+        if (isMixed(shuffle(allTrials))) return allTrials;
+    }
+    throw new Error("No order fits the MAX_SAME limits in config.js");
+}
+
+async function fetchUses() {
     if (!SUBMIT_URL) return {};
     try {
         const reply = await fetch(SUBMIT_URL, { signal: AbortSignal.timeout(10000) });
-        if (!reply.ok) throw new Error("List count request failed with status " + reply.status);
-        return await reply.json();
+        if (!reply.ok) throw new Error("Image count request failed with status " + reply.status);
+        return (await reply.json()).uses || {};
     } catch (error) {
-        console.warn("Could not check the list counts, so a list is picked at random.", error);
+        console.warn("Could not check the image counts, so images are picked at random.", error);
         return {};
     }
-}
-
-async function pickList() {
-    const lists = LOCATIONS.map((location, index) => index);
-    const requestedList = new URLSearchParams(window.location.search).get("list");
-    if (lists.map(String).includes(requestedList)) return Number(requestedList);
-    const counts = await fetchListCounts();
-    const fewest = Math.min(...lists.map((list) => counts[list] || 0));
-    const leastUsed = lists.filter((list) => (counts[list] || 0) === fewest);
-    return shuffle(leastUsed)[0];
 }
 
 function originalFile(trial) {
@@ -141,10 +174,7 @@ function updateLoadingStatus() {
 }
 
 async function prepareTest() {
-    if (chosenList === null) {
-        chosenList = await pickList();
-        trials = makeTrials();
-    }
+    if (!trials.length) trials = makeTrials(await fetchUses());
     await Promise.all(trials.flatMap((trial) => [loadFile(originalFile(trial)), loadFile(editedFile(trial))]));
 }
 
@@ -250,7 +280,6 @@ function answerPair(choice) {
     const trial = trials[answers.length];
     answers.push({
         session: sessionId,
-        list: chosenList,
         trial: answers.length + 1,
         image: trial.image,
         kind: trial.kind,
@@ -306,7 +335,10 @@ async function startTest() {
     try {
         await (preparing || startPreparing());
     } catch (error) {
-        startStatus.textContent = "The images didn't load. Check your connection, then press Start the test again.";
+        console.error(error);
+        startStatus.textContent = trials.length
+            ? "The images didn't load. Check your connection, then press Start the test again."
+            : "The test isn't set up correctly. Please email " + CONTACT + ".";
         startButton.disabled = false;
         return;
     } finally {
@@ -356,7 +388,7 @@ function downloadAnswers() {
     const csvLines = [columns, ...rows].map((line) => line.join(","));
     const link = document.createElement("a");
     link.href = URL.createObjectURL(new Blob([csvLines.join("\n") + "\n"], { type: "text/csv" }));
-    link.download = "list" + chosenList + "_" + sessionId + ".csv";
+    link.download = "answers_" + sessionId + ".csv";
     link.click();
     answersSaved = true;
 }

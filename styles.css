@@ -792,6 +792,29 @@ legend {
     vertical-align: top;
 }
 
+.photo-credits {
+    margin-top: 12px;
+}
+
+.photo-credits summary {
+    width: fit-content;
+    font-weight: 700;
+    cursor: pointer;
+}
+
+.photo-credits p,
+.credit-list {
+    margin-top: 12px;
+    font-size: 14px;
+}
+
+.credit-list {
+    display: grid;
+    gap: 8px;
+    padding-left: 20px;
+    overflow-wrap: anywhere;
+}
+
 .dialog-actions {
     display: flex;
     flex-wrap: wrap;

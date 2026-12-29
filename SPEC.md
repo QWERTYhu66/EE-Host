@@ -9,20 +9,23 @@ no name, email, or age is ever collected.
 
 ## The one thing a visitor should do
 
-Take the test once: look at 28 pairs of images, pick the edited one in
+Take the test once: look at 10 pairs of images, pick the edited one in
 each pair, answer two questions about their device, and send the answers.
 
 ## Real content (nothing invented)
 
 - Study information: what the test is, that participation is voluntary,
   the under-18 rule, and exactly what is saved vs not saved.
-- The test itself: consent, screen-fit check, one practice pair, 28 pairs
-  (each person sees every image once), two closing
+- The test itself: consent, screen-fit check, one practice pair, 10 pairs
+  (6 photos and 4 plain colours, no image twice), two closing
   questions, and a debrief shown only after submitting.
-- Images: all 24 photos from the Kodak Lossless True Color Image Suite,
-  uncropped, plus 4 plain-colour images, in `pairs/` (768x512). Each photo
+- Images: 24 CC BY 2.0 photos picked from Open Images by a seeded script
+  and 4 plain-colour images, in `pairs/` (768x512). Nothing is cropped or
+  turned sideways. Photographers are credited in the study information. Each photo
   has one version with data hidden in a smooth area and one in a busy
-  area, both about the same distance from the centre. Two lists swap which version a person sees.
+  area, both about the same distance from the centre. Each person
+  gets the photo and place pairs with the fewest answers so far, half smooth
+  and half busy, in a shuffled order with limits on streaks.
 - Contact email from `scripts/config.js`. No testimonials, customers,
   or statistics are claimed anywhere.
 
@@ -65,7 +68,7 @@ each pair, answer two questions about their device, and send the answers.
       current view; Esc, the close button, and backdrop click close it
       and restore focus to the trigger.
 - [ ] The test runs end to end: consent gate, screen-fit gate (live
-      to-scale diagram), practice pair, 28 trials
+      to-scale diagram), practice pair, 10 trials
       (original alone for 3 seconds, 0.5 s blank, then the pair until
       an arrow-key/button answer), two questions, submit or CSV download,
       debrief.
@@ -76,7 +79,7 @@ each pair, answer two questions about their device, and send the answers.
 - [ ] No horizontal scrolling at 320px wide; stepper labels collapse
       to numbers on narrow screens.
 - [ ] `information.html` redirects to `index.html#information` and
-      `test.html` to `index.html#test`, preserving `?list=`.
+      `test.html` to `index.html#test`.
 - [ ] Code follows the owner's style rules (see DESIGN.md): 4-space
       indent, `const`/`let` only, `===`, one statement per line,
       flat selectors, no `!important`, no inline styles/handlers,

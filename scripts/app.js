@@ -86,6 +86,27 @@ infoDialog.addEventListener("keydown", (event) => {
     if (event.key === "Escape") closeStudyInfo();
 });
 
+function makeLink(text, url) {
+    const link = document.createElement("a");
+    link.textContent = text;
+    link.href = url;
+    link.target = "_blank";
+    link.rel = "noopener";
+    return link;
+}
+
+function showCredits() {
+    const items = CREDITS.map((credit) => {
+        const item = document.createElement("li");
+        const licenseName = credit.license.includes("pexels") ? "Pexels licence" : "CC BY 2.0";
+        item.append(makeLink(credit.title, credit.page), " by " + credit.author + ", ", makeLink(licenseName, credit.license));
+        return item;
+    });
+    document.querySelector(".credit-list").replaceChildren(...items);
+}
+
+showCredits();
+
 // Old links: #test opens the test view, #information opens the card.
 if (window.location.hash === "#test") showTest();
 else showView(homeView);
