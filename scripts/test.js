@@ -51,7 +51,7 @@ function showStep(stepName) {
     document.querySelectorAll(".step").forEach((step) => {
         step.hidden = step.dataset.step !== stepName;
     });
-    document.body.classList.toggle("is-testing", stepName === "pairs" || stepName === "too-small");
+    document.body.classList.toggle("is-testing", isRunning());
     updateStepper(stepName);
 }
 
@@ -187,7 +187,11 @@ function placeImage(imageElement, left, top, ratio) {
 }
 
 function layoutPair() {
-    if (currentStep !== "pairs" && currentStep !== "too-small") return;
+    if (!isRunning()) return;
+    if (paused) {
+        showStep("paused");
+        return;
+    }
     const screen = measureScreen();
     showStep(screen.fits ? "pairs" : "too-small");
     if (!screen.fits) {
@@ -223,18 +227,11 @@ function waitForMs(duration) {
     return new Promise((resolve) => setTimeout(resolve, duration));
 }
 
-function waitForEvent(target, eventName) {
-    return new Promise((resolve) => target.addEventListener(eventName, resolve, { once: true }));
-}
-
 async function waitUntilViewable() {
-    while (!measureScreen().fits || document.hidden) {
-        await Promise.race([waitForEvent(window, "resize"), waitForEvent(document, "visibilitychange")]);
-    }
+    while (!canView()) await waitForMs(100);
 }
 
 async function showOriginal() {
-    originalViews = 0;
     do {
         await waitForMs(BLANK_MS);
         await waitUntilViewable();
@@ -258,17 +255,22 @@ async function showNextPair() {
     setAnswerable(false);
     if (answers.length === trials.length) {
         goToStep("questions");
+        if (document.fullscreenElement) document.exitFullscreen();
         return;
     }
+    originalViews = 0;
+    exits = 0;
+    awayMs = 0;
     const trial = trials[answers.length];
     pairProgress.textContent = (answers.length + 1) + " of " + trials.length;
     originalImage.src = loadedImages[originalFile(trial)].src;
     leftImage.src = loadedImages[trial.side === "left" ? editedFile(trial) : originalFile(trial)].src;
     rightImage.src = loadedImages[trial.side === "right" ? editedFile(trial) : originalFile(trial)].src;
     await Promise.all([originalImage.decode(), leftImage.decode(), rightImage.decode()]);
-    await showOriginal();
-    await waitForMs(BLANK_MS);
-    await waitUntilViewable();
+    do {
+        await showOriginal();
+        await waitForMs(BLANK_MS);
+    } while (viewInterrupted);
     setPairVisible(true);
     setAnswerable(true);
     pairShownAt = performance.now();
@@ -300,6 +302,10 @@ function answerPair(choice) {
         outer_w: window.outerWidth,
         screen_w: window.screen.width,
         screen_h: window.screen.height,
+        device: "",
+        zoomed: "",
+        exits,
+        away_ms: Math.round(awayMs),
     });
     showNextPair();
 }
@@ -328,8 +334,12 @@ function startPreparing() {
 }
 
 async function startTest() {
-    startButton.disabled = true;
     startStatus.textContent = "";
+    if (!await enterFullscreen()) {
+        startStatus.textContent = "This browser didn't open full screen, and the test needs it. Try again, or use a laptop or desktop.";
+        return;
+    }
+    startButton.disabled = true;
     waitingToStart = true;
     updateLoadingStatus();
     try {
@@ -348,6 +358,7 @@ async function startTest() {
     showStep("pairs");
     layoutPair();
     showNextPair();
+    if (!document.fullscreenElement || !document.hasFocus()) pauseTest();
 }
 
 function showFinish(title, text, options) {
@@ -416,10 +427,6 @@ document.querySelectorAll(".answer-button").forEach((button) => {
 });
 
 window.addEventListener("resize", layoutPair);
-
-document.addEventListener("visibilitychange", () => {
-    if (document.hidden) viewInterrupted = true;
-});
 
 window.addEventListener("keydown", (event) => {
     if (event.repeat) return;

@@ -41,7 +41,7 @@
                     </ol>
                     <h2>Before you start</h2>
                     <ul class="plain-list">
-                        <li>Use a laptop or desktop if you can.</li>
+                        <li>Use a laptop or desktop. The test runs in full screen.</li>
                         <li>Set your browser zoom to 100%, and don&rsquo;t zoom in during the test.</li>
                         <li>Under 18? Ask a parent or guardian first. They can read the <button class="inline-link js-open-info" type="button">study information</button>.</li>
                         <li>Please take the test only once.</li>
@@ -82,7 +82,7 @@
                     <ul class="plain-list">
                         <li>You&rsquo;ll see <span class="pair-count">10</span> pairs of images: photos and plain colours. In each pair, one is the edited version: it has data hidden in it, which slightly changes some of its pixels.</li>
                         <li>Taking part is your choice. Close the page at any time to stop, and nothing is sent.</li>
-                        <li>Your choices, timings, screen size, device type and zoom are saved. Your name, email and age are not.</li>
+                        <li>Your choices, timings, screen size, device type, zoom and any times you leave the test are saved. Your name, email and age are not.</li>
                         <li>Answers are anonymous, so they can&rsquo;t be removed after you send them.</li>
                     </ul>
                     <p>The <button class="inline-link js-open-info" type="button">study information</button> has the full details.</p>
@@ -98,7 +98,7 @@
                 <section class="step reading" data-step="screen" hidden>
                     <p class="step-count">Step 2 of 5</p>
                     <h2 class="step-title" tabindex="-1">Check your screen</h2>
-                    <p>The photos are shown at their exact size, so both have to fit side by side. Set your browser zoom to 100% and leave it there.</p>
+                    <p>The photos are shown at their exact size, so both have to fit side by side. Set your browser zoom to 100% and leave it there. The test opens in full screen, which gives them more room.</p>
                     <figure class="screen-map screen-map-inline">
                         <svg class="screen-map-drawing" role="img" aria-label="Your window and the two photos, drawn to scale">
                             <rect class="screen-map-window"></rect>
@@ -131,7 +131,8 @@
                         <li>The images are much harder to tell apart. If you can&rsquo;t tell, guess.</li>
                         <li>The screen goes blank for a moment before each new screen.</li>
                         <li>You won&rsquo;t be told whether you were right.</li>
-                        <li>There&rsquo;s no time limit.</li>
+                        <li>There&rsquo;s no time limit. To stop, press Esc and close the page.</li>
+                        <li>The test runs in full screen and pauses if you leave it. Please don&rsquo;t take screenshots.</li>
                     </ul>
                     <button class="button button-primary button-large start-button" type="button" disabled>Start the test</button>
                     <p class="start-status" role="status"></p>
@@ -149,8 +150,16 @@
                 </section>
 
                 <section class="step pair-stage too-small" data-step="too-small" role="alert" hidden>
-                    <h2 class="step-title" tabindex="-1">The photos don&rsquo;t fit in this window</h2>
-                    <p>Make the window bigger or full screen, or turn your device sideways. The test carries on where you left it.</p>
+                    <h2 class="step-title" tabindex="-1">The photos don&rsquo;t fit on this screen</h2>
+                    <p>Set your browser zoom to 100%, turn your device sideways, or use a larger screen. The test carries on where you left it.</p>
+                </section>
+
+                <section class="step pair-stage too-small" data-step="paused" role="alert" hidden>
+                    <h2 class="step-title" tabindex="-1">The test is paused</h2>
+                    <p>It pauses when you leave full screen, switch to another window or start a screenshot. Your answers so far are kept.</p>
+                    <button class="button button-primary button-large resume-button" type="button">Carry on in full screen</button>
+                    <p class="resume-status" role="status"></p>
+                    <p>To stop instead, close this page. Nothing will be sent.</p>
                 </section>
 
                 <section class="step reading" data-step="questions" hidden>
@@ -239,6 +248,10 @@
                         <td>Your type of device, and whether you zoomed in</td>
                         <td>Your age</td>
                     </tr>
+                    <tr>
+                        <td>How often and how long you left the test during each pair</td>
+                        <td>What you did while you were away</td>
+                    </tr>
                 </tbody>
             </table>
             <p>This site doesn&rsquo;t use cookies or tracking. The companies that host the site and store the answers may log technical data, such as IP addresses.</p>
@@ -260,6 +273,7 @@
     <script src="scripts/images.js"></script>
     <script src="scripts/config.js"></script>
     <script src="scripts/screen.js"></script>
+    <script src="scripts/lockdown.js"></script>
     <script src="scripts/test.js"></script>
     <script src="scripts/app.js"></script>
 </body>

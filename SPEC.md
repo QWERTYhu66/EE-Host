@@ -50,6 +50,14 @@ each pair, answer two questions about their device, and send the answers.
    view; closing it returns focus to wherever the visitor was.
 4. Old `information.html` / `test.html` URLs redirect into the new page.
 
+5. The test runs in full screen only (`scripts/lockdown.js`). It pauses and
+   hides the images when someone leaves full screen, switches window or
+   presses a screenshot shortcut that the browser can see. Copying, dragging,
+   right-clicking, saving and printing are blocked during the test. A web page
+   can't stop every screenshot, and can't stop a phone camera.
+6. Each answer saves `exits` (times the test was paused during that pair) and
+   `away_ms` (total time paused). `time_ms` leaves out the time away.
+
 ## Out of scope
 
 - Any backend, login, or account system. `SUBMIT_URL` in config may
@@ -75,6 +83,9 @@ each pair, answer two questions about their device, and send the answers.
       debrief.
 - [ ] Pairs still display at exact 768x512 CSS size on a neutral grey
       background, full-screen, with header/footer hidden.
+- [ ] Leaving full screen during the original repeats its 3 seconds; leaving
+      during the pair hides it until the person comes back.
+- [ ] A browser that refuses full screen can't start the test and says why.
 - [ ] Keyboard only: tab order reaches every control, `:focus-visible`
       is always visible, Left/Right arrows answer pairs.
 - [ ] No horizontal scrolling at 320px wide; stepper labels collapse
