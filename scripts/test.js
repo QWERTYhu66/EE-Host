@@ -1,5 +1,3 @@
-const ORIGINAL_MS = 1000;
-const BLANK_MS = 500;
 const STEP_ORDER = ["consent", "screen", "practice", "pairs", "questions", "finish"];
 
 const consentForm = document.querySelector(".consent-form");
@@ -9,10 +7,10 @@ const practiceFeedback = document.querySelector(".practice-feedback");
 const startButton = document.querySelector(".start-button");
 const startStatus = document.querySelector(".start-status");
 const originalImage = document.querySelector(".original-image");
-const originalCaption = document.querySelector(".original-caption");
 const leftImage = document.querySelector(".pair-left");
 const rightImage = document.querySelector(".pair-right");
 const pairBar = document.querySelector(".pair-bar");
+const pairQuestion = document.querySelector(".pair-prompt");
 const pairProgress = document.querySelector(".pair-progress");
 const pairButtons = document.querySelectorAll(".pair-bar .answer-button");
 const questionsForm = document.querySelector(".questions-form");
@@ -27,11 +25,16 @@ const loadedImages = {};
 const answers = [];
 
 let currentStep = "consent";
-let chosenImage = null;
+let chosenList = null;
 let trials = [];
-let shownAt = 0;
+let pairShownAt = 0;
+let originalMs = 0;
+let originalViews = 0;
+let viewInterrupted = false;
 let acceptingAnswer = false;
 let answersSaved = false;
+let waitingToStart = false;
+let preparing = null;
 
 function updateStepper(stepName) {
     const currentIndex = STEP_ORDER.indexOf(stepName);
@@ -69,46 +72,80 @@ function shuffle(items) {
     return items;
 }
 
-function makeTrials() {
-    const trialList = [];
-    for (const payload of PAYLOADS) {
-        for (let trialNumber = 0; trialNumber < TRIALS; trialNumber++) {
-            const editedSide = trialNumber < TRIALS / 2 ? "left" : "right";
-            trialList.push({ payload, side: editedSide });
-        }
-    }
-    return shuffle(trialList);
+function makeTrial(image, kind, location) {
+    const [blockX, blockY] = CORNERS[image][location][BLOCK_SIZE];
+    return { image, kind, location, blockX, blockY };
 }
 
-async function fetchImageCounts() {
+function makeTrials() {
+    const photoTrials = PHOTOS.map((image, index) => makeTrial(image, "photo", LOCATIONS[(index + chosenList) % LOCATIONS.length]));
+    const plainTrials = PLAIN.map((image) => makeTrial(image, "plain", "plain"));
+    const sides = shuffle(["left", "right"]);
+    let sideIndex = 0;
+    for (const location of [...LOCATIONS, "plain"]) {
+        const matching = shuffle([...photoTrials, ...plainTrials].filter((trial) => trial.location === location));
+        for (const trial of matching) {
+            trial.side = sides[sideIndex % 2];
+            sideIndex++;
+        }
+    }
+    return shuffle([...photoTrials, ...plainTrials]);
+}
+
+async function fetchListCounts() {
     if (!SUBMIT_URL) return {};
     try {
         const reply = await fetch(SUBMIT_URL, { signal: AbortSignal.timeout(10000) });
-        if (!reply.ok) throw new Error("Image count request failed with status " + reply.status);
+        if (!reply.ok) throw new Error("List count request failed with status " + reply.status);
         return await reply.json();
     } catch (error) {
-        startStatus.textContent = "Could not check image counts, so the image will be picked at random.";
+        console.warn("Could not check the list counts, so a list is picked at random.", error);
         return {};
     }
 }
 
-async function pickImage() {
-    const requestedImage = new URLSearchParams(window.location.search).get("image");
-    if (IMAGES.includes(requestedImage)) return requestedImage;
-    const counts = await fetchImageCounts();
-    const fewest = Math.min(...IMAGES.map((name) => counts[name] || 0));
-    const leastUsed = IMAGES.filter((name) => (counts[name] || 0) === fewest);
+async function pickList() {
+    const lists = LOCATIONS.map((location, index) => index);
+    const requestedList = new URLSearchParams(window.location.search).get("list");
+    if (lists.map(String).includes(requestedList)) return Number(requestedList);
+    const counts = await fetchListCounts();
+    const fewest = Math.min(...lists.map((list) => counts[list] || 0));
+    const leastUsed = lists.filter((list) => (counts[list] || 0) === fewest);
     return shuffle(leastUsed)[0];
 }
 
-async function loadEditedImage(payload) {
+function originalFile(trial) {
+    return "pairs/" + trial.image + "_original.png";
+}
+
+function editedFile(trial) {
+    return "pairs/" + trial.image + "_" + trial.location + "_" + BLOCK_SIZE + ".png";
+}
+
+async function loadFile(path) {
+    if (loadedImages[path]) return;
     const file = new Image();
-    file.src = "edited/" + chosenImage + "_" + String(payload).padStart(3, "0") + "_edited.png";
+    file.src = path;
     await file.decode();
     if (file.naturalWidth !== WIDTH || file.naturalHeight !== HEIGHT) {
-        throw new Error(file.src + " is not " + WIDTH + "x" + HEIGHT);
+        throw new Error(path + " is not " + WIDTH + "x" + HEIGHT);
     }
-    loadedImages[payload] = file;
+    loadedImages[path] = file;
+    updateLoadingStatus();
+}
+
+function updateLoadingStatus() {
+    if (!waitingToStart) return;
+    const total = trials.length * 2;
+    startButton.textContent = "Loading images, " + Object.keys(loadedImages).length + " of " + total;
+}
+
+async function prepareTest() {
+    if (chosenList === null) {
+        chosenList = await pickList();
+        trials = makeTrials();
+    }
+    await Promise.all(trials.flatMap((trial) => [loadFile(originalFile(trial)), loadFile(editedFile(trial))]));
 }
 
 function placeImage(imageElement, left, top, ratio) {
@@ -123,68 +160,89 @@ function layoutPair() {
     if (currentStep !== "pairs" && currentStep !== "too-small") return;
     const screen = measureScreen();
     showStep(screen.fits ? "pairs" : "too-small");
-    if (!screen.fits) return;
+    if (!screen.fits) {
+        viewInterrupted = true;
+        return;
+    }
     const left = Math.floor((screen.width - screen.neededWidth) / 2);
     const top = Math.floor((screen.height - screen.neededHeight) / 2);
     placeImage(originalImage, Math.floor((screen.width - WIDTH) / 2), top, screen.ratio);
     placeImage(leftImage, left, top, screen.ratio);
     placeImage(rightImage, left + WIDTH + GAP, top, screen.ratio);
     pairBar.style.top = (top + HEIGHT) / screen.ratio + "px";
-    originalCaption.style.top = pairBar.style.top;
+}
+
+function setVisible(imageElement, visible) {
+    imageElement.classList.toggle("is-blank", !visible);
 }
 
 function setPairVisible(visible) {
-    leftImage.classList.toggle("is-blank", !visible);
-    rightImage.classList.toggle("is-blank", !visible);
+    setVisible(leftImage, visible);
+    setVisible(rightImage, visible);
+}
+
+function setAnswerable(answerable) {
     pairButtons.forEach((button) => {
-        button.disabled = !visible;
+        button.disabled = !answerable;
     });
-    acceptingAnswer = visible;
+    pairQuestion.textContent = answerable ? "Which one was edited?" : "This is the original.";
+    acceptingAnswer = answerable;
 }
 
 function waitForMs(duration) {
     return new Promise((resolve) => setTimeout(resolve, duration));
 }
 
-async function waitUntilPhotosFit() {
-    while (!measureScreen().fits) {
-        await new Promise((resolve) => window.addEventListener("resize", resolve, { once: true }));
+function waitForEvent(target, eventName) {
+    return new Promise((resolve) => target.addEventListener(eventName, resolve, { once: true }));
+}
+
+async function waitUntilViewable() {
+    while (!measureScreen().fits || document.hidden) {
+        await Promise.race([waitForEvent(window, "resize"), waitForEvent(document, "visibilitychange")]);
     }
 }
 
-function setOriginalVisible(visible) {
-    originalImage.hidden = !visible;
-    originalCaption.hidden = !visible;
-    pairBar.hidden = visible;
+async function showOriginal() {
+    originalViews = 0;
+    do {
+        await waitForMs(BLANK_MS);
+        await waitUntilViewable();
+        viewInterrupted = false;
+        originalViews++;
+        setVisible(originalImage, true);
+        const shownAt = performance.now();
+        await waitForMs(ORIGINAL_MS);
+        setVisible(originalImage, false);
+        originalMs = Math.round(performance.now() - shownAt);
+    } while (viewInterrupted);
 }
 
-async function showOriginal() {
-    setPairVisible(false);
-    originalImage.src = loadedImages[0].src;
-    await originalImage.decode();
-    await waitUntilPhotosFit();
-    setOriginalVisible(true);
-    await waitForMs(ORIGINAL_MS);
-    setOriginalVisible(false);
+async function hidePairAfterLimit(trialIndex) {
+    await waitForMs(PAIR_MS);
+    if (answers.length === trialIndex) setPairVisible(false);
 }
 
 async function showNextPair() {
     setPairVisible(false);
+    setAnswerable(false);
     if (answers.length === trials.length) {
         goToStep("questions");
         return;
     }
     const trial = trials[answers.length];
     pairProgress.textContent = (answers.length + 1) + " of " + trials.length;
-    leftImage.src = loadedImages[trial.side === "left" ? trial.payload : 0].src;
-    rightImage.src = loadedImages[trial.side === "right" ? trial.payload : 0].src;
-    await Promise.all([
-        leftImage.decode(),
-        rightImage.decode(),
-        waitForMs(BLANK_MS),
-    ]);
+    originalImage.src = loadedImages[originalFile(trial)].src;
+    leftImage.src = loadedImages[trial.side === "left" ? editedFile(trial) : originalFile(trial)].src;
+    rightImage.src = loadedImages[trial.side === "right" ? editedFile(trial) : originalFile(trial)].src;
+    await Promise.all([originalImage.decode(), leftImage.decode(), rightImage.decode()]);
+    await showOriginal();
+    await waitForMs(BLANK_MS);
+    await waitUntilViewable();
     setPairVisible(true);
-    shownAt = performance.now();
+    setAnswerable(true);
+    pairShownAt = performance.now();
+    if (PAIR_MS) hidePairAfterLimit(answers.length);
 }
 
 function answerPair(choice) {
@@ -192,13 +250,20 @@ function answerPair(choice) {
     const trial = trials[answers.length];
     answers.push({
         session: sessionId,
-        image: chosenImage,
+        list: chosenList,
         trial: answers.length + 1,
-        payload: trial.payload,
+        image: trial.image,
+        kind: trial.kind,
+        location: trial.location,
+        block_size: BLOCK_SIZE,
+        block_x: trial.blockX,
+        block_y: trial.blockY,
         edited_side: trial.side,
         choice,
         correct: choice === trial.side ? 1 : 0,
-        time_ms: Math.round(performance.now() - shownAt),
+        time_ms: Math.round(performance.now() - pairShownAt),
+        original_ms: originalMs,
+        original_views: originalViews,
         dpr: window.devicePixelRatio,
         pinch_zoom: window.visualViewport ? window.visualViewport.scale : "",
         window_w: window.innerWidth,
@@ -225,24 +290,31 @@ function answer(choice) {
     if (currentStep === "pairs") answerPair(choice);
 }
 
+function startPreparing() {
+    preparing = prepareTest();
+    preparing.catch(() => {
+        preparing = null;
+    });
+    return preparing;
+}
+
 async function startTest() {
     startButton.disabled = true;
-    startButton.textContent = "Loading the images...";
     startStatus.textContent = "";
+    waitingToStart = true;
+    updateLoadingStatus();
     try {
-        chosenImage = chosenImage || await pickImage();
-        await Promise.all(PAYLOADS.map(loadEditedImage));
+        await (preparing || startPreparing());
     } catch (error) {
         startStatus.textContent = "The images didn't load. Check your connection, then press Start the test again.";
-        startButton.textContent = "Start the test";
         startButton.disabled = false;
         return;
+    } finally {
+        waitingToStart = false;
+        startButton.textContent = "Start the test";
     }
-    startButton.textContent = "Start the test";
-    trials = makeTrials();
     showStep("pairs");
     layoutPair();
-    await showOriginal();
     showNextPair();
 }
 
@@ -284,13 +356,14 @@ function downloadAnswers() {
     const csvLines = [columns, ...rows].map((line) => line.join(","));
     const link = document.createElement("a");
     link.href = URL.createObjectURL(new Blob([csvLines.join("\n") + "\n"], { type: "text/csv" }));
-    link.download = chosenImage + "_" + sessionId + ".csv";
+    link.download = "list" + chosenList + "_" + sessionId + ".csv";
     link.click();
     answersSaved = true;
 }
 
 consentForm.addEventListener("submit", (event) => {
     event.preventDefault();
+    if (!preparing) startPreparing();
     goToStep("screen");
 });
 
@@ -311,6 +384,10 @@ document.querySelectorAll(".answer-button").forEach((button) => {
 });
 
 window.addEventListener("resize", layoutPair);
+
+document.addEventListener("visibilitychange", () => {
+    if (document.hidden) viewInterrupted = true;
+});
 
 window.addEventListener("keydown", (event) => {
     if (event.repeat) return;

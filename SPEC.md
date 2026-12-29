@@ -9,18 +9,20 @@ no name, email, or age is ever collected.
 
 ## The one thing a visitor should do
 
-Take the test once: look at 70 pairs of photos, pick the edited photo in
+Take the test once: look at 28 pairs of images, pick the edited one in
 each pair, answer two questions about their device, and send the answers.
 
 ## Real content (nothing invented)
 
 - Study information: what the test is, that participation is voluntary,
   the under-18 rule, and exactly what is saved vs not saved.
-- The test itself: consent, screen-fit check, one practice pair, 70 timed
-  pairs (payloads 0/5/20/40/60/80/100, 10 trials each), two closing
+- The test itself: consent, screen-fit check, one practice pair, 28 pairs
+  (each person sees every image once), two closing
   questions, and a debrief shown only after submitting.
-- Photos: Kodak Lossless True Color Image Suite, 6 images in `edited/`
-  (768x512), one edited variant per payload level.
+- Images: all 24 photos from the Kodak Lossless True Color Image Suite,
+  uncropped, plus 4 plain-colour images, in `pairs/` (768x512). Each photo
+  has one version with data hidden in a smooth area and one in a busy
+  area, both about the same distance from the centre. Two lists swap which version a person sees.
 - Contact email from `scripts/config.js`. No testimonials, customers,
   or statistics are claimed anywhere.
 
@@ -31,8 +33,8 @@ each pair, answer two questions about their device, and send the answers.
   and `scripts/screen.js`, and the Libre Franklin font. Preserved.
 - The owner's frontend procedure (pasted in chat, 2026-12-28): code
   style, design rules, and done criteria. Applied in full; see DESIGN.md.
-- `scripts/config.js`: image list, payload levels, trial count, submit
-  URL, contact address. Preserved unchanged.
+- `scripts/config.js`: block size, timings, submit URL, contact address.
+  `scripts/images.js` is written by `makeImages.py`; don't edit it by hand.
 
 ## Hard requirements carried over from the owner
 
@@ -63,9 +65,9 @@ each pair, answer two questions about their device, and send the answers.
       current view; Esc, the close button, and backdrop click close it
       and restore focus to the trigger.
 - [ ] The test runs end to end: consent gate, screen-fit gate (live
-      to-scale diagram), practice pair, original photo
-      shown once for 1 second, 70 pairs with blank gap and
-      arrow-key/button answers, two questions, submit or CSV download,
+      to-scale diagram), practice pair, 28 trials
+      (original alone for 3 seconds, 0.5 s blank, then the pair until
+      an arrow-key/button answer), two questions, submit or CSV download,
       debrief.
 - [ ] Pairs still display at exact 768x512 CSS size on a neutral grey
       background, full-screen, with header/footer hidden.
@@ -74,7 +76,7 @@ each pair, answer two questions about their device, and send the answers.
 - [ ] No horizontal scrolling at 320px wide; stepper labels collapse
       to numbers on narrow screens.
 - [ ] `information.html` redirects to `index.html#information` and
-      `test.html` to `index.html#test`, preserving `?image=`.
+      `test.html` to `index.html#test`, preserving `?list=`.
 - [ ] Code follows the owner's style rules (see DESIGN.md): 4-space
       indent, `const`/`let` only, `===`, one statement per line,
       flat selectors, no `!important`, no inline styles/handlers,

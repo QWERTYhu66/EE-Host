@@ -26,7 +26,7 @@
             <div class="home-grid">
                 <div class="home-text">
                     <h1>Two photos. One has been edited. Can you tell which?</h1>
-                    <p class="lead">You&rsquo;ll see <span class="pair-count">70</span> pairs of photos and pick the edited one each time. It should take about 5 to 10 minutes, and it&rsquo;s anonymous.</p>
+                    <p class="lead">You&rsquo;ll see <span class="pair-count">28</span> pairs of images and pick the edited one each time. It should take about 5 minutes, and it&rsquo;s anonymous.</p>
                     <p>
                         <a class="button button-primary button-large js-show-test" href="#test">Take the test</a>
                         <button class="button button-large js-open-info" type="button">Study information</button>
@@ -36,7 +36,7 @@
                         <li>Read the key points and agree to take part.</li>
                         <li>Check that both photos fit on your screen.</li>
                         <li>Try the controls once.</li>
-                        <li>Pick the edited photo in each pair. If you can&rsquo;t tell, guess.</li>
+                        <li>Look at the original for <span class="original-seconds">3</span> seconds, then pick the edited one from two images. If you can&rsquo;t tell, guess.</li>
                         <li>Answer two short questions about your device.</li>
                     </ol>
                     <h2>Before you start</h2>
@@ -80,7 +80,7 @@
                     <p class="step-count">Step 1 of 5</p>
                     <h2 class="step-title" tabindex="-1">Agree to take part</h2>
                     <ul class="plain-list">
-                        <li>You&rsquo;ll see <span class="pair-count">70</span> pairs of photos. In each pair, one is the edited version: it may have data hidden in it, which slightly changes some of its pixels.</li>
+                        <li>You&rsquo;ll see <span class="pair-count">28</span> pairs of images: photos and plain colours. In each pair, one is the edited version: it has data hidden in it, which slightly changes some of its pixels.</li>
                         <li>Taking part is your choice. Close the page at any time to stop, and nothing is sent.</li>
                         <li>Your choices, timings, screen size, device type and zoom are saved. Your name, email and age are not.</li>
                         <li>Answers are anonymous, so they can&rsquo;t be removed after you send them.</li>
@@ -126,9 +126,10 @@
                     <p class="practice-feedback" role="status"></p>
                     <h3>In the real test</h3>
                     <ul class="plain-list">
-                        <li>First, you&rsquo;ll see the original photo for 1 second.</li>
-                        <li>The photos are much harder to tell apart. If you can&rsquo;t tell, guess.</li>
-                        <li>The screen goes blank for a moment between pairs.</li>
+                        <li>For each pair, you&rsquo;ll first see the original image for <span class="original-seconds">3</span> seconds.</li>
+                        <li>Then two images appear side by side: the original and the edited version. Choose the edited one.</li>
+                        <li>The images are much harder to tell apart. If you can&rsquo;t tell, guess.</li>
+                        <li>The screen goes blank for a moment before each new screen.</li>
                         <li>You won&rsquo;t be told whether you were right.</li>
                         <li>There&rsquo;s no time limit.</li>
                     </ul>
@@ -137,13 +138,12 @@
                 </section>
 
                 <section class="step pair-stage" data-step="pairs" aria-label="Image pairs" hidden>
-                    <img class="pair-image original-image" alt="Original photo" draggable="false" hidden>
-                    <p class="original-caption" hidden>This is the original photo.</p>
-                    <img class="pair-image pair-left" alt="Left photo" draggable="false">
-                    <img class="pair-image pair-right" alt="Right photo" draggable="false">
+                    <img class="pair-image original-image is-blank" alt="Original image" draggable="false">
+                    <img class="pair-image pair-left" alt="Left image" draggable="false">
+                    <img class="pair-image pair-right" alt="Right image" draggable="false">
                     <div class="pair-bar">
                         <button class="button answer-button" type="button" data-choice="left">Left</button>
-                        <p class="pair-question">Which one is edited? <span class="pair-progress"></span></p>
+                        <p class="pair-question"><span class="pair-prompt"></span> <span class="pair-progress"></span></p>
                         <button class="button answer-button" type="button" data-choice="right">Right</button>
                     </div>
                 </section>
@@ -183,8 +183,8 @@
                     </div>
                     <div class="debrief">
                         <h3>What the test was about</h3>
-                        <p>Data was hidden in the photos by replacing the last 4 bits of their colour values, starting from the top row. Some edited photos held a little data and others were completely full. In some pairs the two photos were identical, to measure how often people guess correctly.</p>
-                        <p>The experiment looks at whether the detail in a photo changes how much data can be hidden before people notice.</p>
+                        <p>Data was hidden in the images by replacing the last 4 bits of the colour values in one part of the image. Different images had it in different parts.</p>
+                        <p>The experiment looks at whether the part of an image where data is hidden changes how easily people notice it.</p>
                         <p><strong>Please don&rsquo;t tell other people this before they&rsquo;ve taken the test.</strong> It could change their answers.</p>
                         <p class="credit">Photos: Kodak Lossless True Color Image Suite.</p>
                     </div>
@@ -207,10 +207,10 @@
             <p class="lead">For anyone thinking of taking part, and for parents and guardians.</p>
 
             <h3>What is this for?</h3>
-            <p>It&rsquo;s an experiment for a student&rsquo;s IB Computer Science Extended Essay. It looks at when people can see that data has been hidden in a photo.</p>
+            <p>It&rsquo;s an experiment for a student&rsquo;s IB Computer Science Extended Essay. It looks at when people can see that data has been hidden in an image.</p>
 
             <h3>What happens in the test?</h3>
-            <p>You&rsquo;ll see <span class="pair-count">70</span> pairs of photos. One photo in each pair is the edited version: it may have data hidden in it, which slightly changes some of its pixels. You pick the one you think is edited. Many pairs may look the same to you, and that&rsquo;s fine. Guess and carry on.</p>
+            <p>You&rsquo;ll see <span class="pair-count">28</span> pairs of images, some photos and some plain colours. Before each pair, the original shows on its own for <span class="original-seconds">3</span> seconds. One image in each pair is the edited version: it has data hidden in it, which slightly changes some of its pixels. You pick the one you think is edited. Many pairs may look the same to you, and that&rsquo;s fine. Guess and carry on.</p>
 
             <h3>Do I have to take part?</h3>
             <p>No. You can stop at any time by closing the page, and nothing is sent unless you press &ldquo;Send my answers&rdquo; at the end. Your answers are anonymous, so they can&rsquo;t be removed after you send them.</p>
@@ -254,9 +254,10 @@
         </div>
     </dialog>
 
+    <script src="scripts/images.js"></script>
     <script src="scripts/config.js"></script>
     <script src="scripts/screen.js"></script>
-    <script src="scripts/app.js"></script>
     <script src="scripts/test.js"></script>
+    <script src="scripts/app.js"></script>
 </body>
 </html>
